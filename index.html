@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Мой японский · JLPT N5</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#edf3f2;color:#183c39;font:17px/1.55 Inter,system-ui,sans-serif}
+main {max-width:600px;margin:5vh auto;padding:clamp(22px,5vw,42px);background:white;border-top:6px solid #197364;border-radius:16px}
+h1 {font-size:2rem;line-height:1.12} h2 {font-size:1.35rem}
+label,button,input {display:block;margin:12px 0}
+button,input {font:inherit;border-radius:9px;padding:10px 14px;border:1px solid #a4bdb8}
+button {width:100%;background:#176859;color:white;cursor:pointer}
+input {max-width:100%;background:white;color:#183c39}
+article {border-top:1px solid #cddbd8;padding:12px 0} article p {margin:3px 0}
+</style>
+<main><small>日本語 · JLPT N5</small><h1>Мой японский</h1><section id="screen" aria-live="polite"></section></main>
+<script>
+const screenArea = document.querySelector('#screen');
+const questions = [
+ ['Кана','Как читается ぬ?',['ну','мэ','нэ'],0],
+ ['Кана','Как читается ソ?',['н','со','цу'],1],
+ ['Слова','Что значит みず?',['окно','вода','река'],1],
+ ['Слова','Что значит 電車?',['магазин','машина','поезд'],2],
+ ['Грамматика','Выберите частицу: パン＿食べます。',['に','を','で'],1],
+ ['Грамматика','Вчера было холодно. きのうは＿。',['さむいです','さむくないです','さむかったです'],2],
+ ['Чтение','あさ 七時に おきます。 Когда человек встаёт?',['В семь утра','В семь вечера','В шесть утра'],0],
+ ['Чтение','きょうは やすみです。あした 学校に 行きます。 Когда человек пойдёт в школу?',['Сегодня','Завтра','Вчера'],1]
+];
+const practice = {
+ 'Кана':['Прочитайте вслух ряд あいうえお и запишите его по памяти.','Сопоставьте пять знаков катаканы с хираганой.'],
+ 'Слова':['Подберите пять слов на тему еды и сделайте карточки.','Проверьте пять карточек в обе стороны.'],
+ 'Грамматика':['Составьте три фразы с частицей を о том, что вы едите.','Запишите три фразы о вчерашнем дне в прошедшем времени.'],
+ 'Чтение':['Прочитайте короткий диалог N5 и найдите, кто и когда действует.','Перечитайте диалог и перескажите его двумя фразами.']
+};
+const storageKey = 'n5-week-v1';
+let session;
+function dayKey(date) {
+ return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+}
+function dayAfter(date, offset) {
+ const next = new Date(date.getTime());
+ next.setDate(next.getDate()+offset);
+ return next;
+}
+function element(tag, text) {
+ const node = document.createElement(tag);
+ node.textContent = text;
+ return node;
+}
+function button(label, action) {
+ const node = element('button',label);
+ node.onclick = action;
+ screenArea.append(node);
+}
+function setup() {
+ screenArea.innerHTML = '<h2>Ваша подготовка</h2><p>Ответьте на восемь вопросов, чтобы подобрать занятия на первую неделю.</p><form><label>К какой дате хотите подготовиться?<input type="date" required name="target"></label><label>Сколько минут в день можете заниматься?<input type="number" required min="5" max="240" value="20" name="minutes"></label><button>Начать тест</button></form>';
+ const form = screenArea.querySelector('form');
+ const today = new Date();
+ const target = form.elements.namedItem('target');
+ target.min = dayKey(today);
+ target.value = dayKey(dayAfter(today,90));
+ form.onsubmit = event => {
+  event.preventDefault();
+  session = {start:dayKey(new Date()),target:target.value,minutes:Number(form.elements.minutes.value),answers:[],done:[]};
+  quiz();
+ };
+}
+function quiz() {
+ const index = session.answers.length;
+ const [topic, prompt, options, correct] = questions[index];
+ screenArea.replaceChildren(element('p',topic+' · '+(index+1)+' из '+questions.length),element('h2',prompt));
+ [...options,'Пока не знаю'].forEach((option,i) => button(option,() => {
+  session.answers.push(i === correct);
+  if (session.answers.length < questions.length) quiz();
+  else {save(); plan();}
+ }));
+}
+function save() {
+ try {localStorage.setItem(storageKey,JSON.stringify(session));} catch {}
+}
+function plan() {
+ const score = Object.fromEntries(Object.keys(practice).map(topic => [topic,0]));
+ questions.forEach(([topic],i) => {if(session.answers[i]) score[topic]++;});
+ const topics = Object.keys(score).sort((a,b) => score[a]-score[b]);
+ const schedule = [0,1,0,2,1,3,0];
+ const counts = {};
+ const start = new Date(session.start+'T12:00:00');
+ screenArea.replaceChildren(element('h2','Первая неделя'),element('p','Цель — '+new Date(session.target+'T12:00:00').toLocaleDateString('ru-RU')+' · '+session.minutes+' мин в день'),element('p',topics.map(t => t+' '+score[t]+'/2').join(' · ')));
+ schedule.forEach((slot,i) => {
+  const date = dayAfter(start,i);
+  if(dayKey(date)>session.target) return;
+  const topic = topics[slot];
+  const count = counts[topic] || 0;
+  counts[topic] = count+1;
+  const card = element('article','');
+  const label = element('label',' Занятие выполнено');
+  const check = document.createElement('input');
+  check.type='checkbox'; check.style.display='inline'; check.checked=session.done.includes(i);
+  check.onchange=() => {session.done=session.done.filter(id=>id!==i); if(check.checked) session.done.push(i); save();};
+  label.prepend(check);
+  card.append(element('strong',date.toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'long'})+' · '+topic),element('p',count===2?'Повторите задания недели и разберите две ошибки.':practice[topic][count]),label);
+  screenArea.append(card);
+ });
+ button('Пройти тест заново',setup);
+}
+try {session=JSON.parse(localStorage.getItem(storageKey));} catch {}
+if(session?.answers?.length===questions.length && Array.isArray(session.done)) plan(); else setup();
+</script>
+</html>
