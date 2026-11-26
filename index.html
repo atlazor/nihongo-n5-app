@@ -5,18 +5,57 @@
 <title>Мой японский · JLPT N5</title>
 <style>
 * {box-sizing:border-box}
-body {margin:0;background:#edf3f2;color:#183c39;font:17px/1.55 Inter,system-ui,sans-serif}
-main {max-width:600px;margin:5vh auto;padding:clamp(22px,5vw,42px);background:white;border-top:6px solid #197364;border-radius:16px}
-h1 {font-size:2rem;line-height:1.12} h2 {font-size:1.35rem}
+[hidden] {display:none!important}
+button:disabled {opacity:.65;cursor:default}
+:root {color-scheme:light;--ink:#342f29;--red:#93463b;--rule:#d8c9b4;--paper:#fff9ed}
+body {margin:0;background:#eee4d4;color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif}
+main {max-width:640px;margin:4vh auto;padding:clamp(18px,5vw,42px);background-color:var(--paper);background-image:repeating-linear-gradient(4deg,transparent 0 4px,#a98f6b09 5px,transparent 6px);border:1px solid var(--rule);border-radius:18px;box-shadow:0 12px 40px #57422c10}
+main>small {color:var(--red);letter-spacing:.12em;font-weight:650}
+h1,h2,h3 {font-family:"PT Serif",Georgia,serif;line-height:1.2}
+h1 {font-size:clamp(2.2rem,8vw,3.2rem);margin:.2em 0 .55em;padding-bottom:.4em;border-bottom:1px solid var(--rule)}
+h2 {font-size:1.55rem} h3 {font-size:1.22rem}
+a {color:#7e362d;text-underline-offset:3px}
 label,button,input {display:block;margin:12px 0}
-button,input {font:inherit;border-radius:9px;padding:10px 14px;border:1px solid #a4bdb8}
-button {width:100%;background:#176859;color:white;cursor:pointer}
-input {max-width:100%;background:white;color:#183c39}
-article {border-top:1px solid #cddbd8;padding:12px 0} article p {margin:3px 0}
+button,input {font:inherit;border-radius:9px;padding:10px 14px;border:1px solid var(--rule)}
+button {width:100%;background:var(--red);color:white;cursor:pointer}
+input,textarea,select {max-width:100%;background:#fffcf6;color:var(--ink)}
+:focus-visible {outline:3px solid #80632e;outline-offset:3px}
+article,form+form {border-top:1px solid var(--rule);padding:12px 0} article p {margin:3px 0}
+textarea,select {font:inherit;max-width:100%;border:1px solid var(--rule);border-radius:8px;padding:8px}
+textarea {width:100%;min-height:80px}
+.day {background:#fffaf1;color:var(--ink);text-align:left}
+.week-card {position:relative;padding:16px 85px 16px 18px}
+.week-card small {color:#755647}.week-card h3 {margin:.22em 0}.week-card p {margin:0}
+.week-card:hover,.day:enabled:hover {background:#f7eddf;border-color:#ac8e70}
+.motif {position:absolute;right:18px;top:50%;translate:0 -50%;width:51px;height:56px;color:#794c3c;pointer-events:none}
+.motif::before,.motif::after {position:absolute;content:"";box-sizing:border-box}
+.motif::before {border:2px solid currentColor;background:#f1ddba}
+.namecard::before {inset:12px 0 9px;border-radius:3px;transform:rotate(-7deg);background:linear-gradient(#955248,#955248) 7px 8px/9px 11px no-repeat,linear-gradient(#8e785e,#8e785e) 21px 10px/18px 2px no-repeat,linear-gradient(#8e785e,#8e785e) 21px 16px/13px 2px no-repeat,#f5e5ca}
+.bag::before {inset:17px 4px 2px;border-radius:2px 2px 5px 5px}
+.bag::after {inset:5px 15px 31px;border:2px solid currentColor;border-bottom:0;border-radius:12px 12px 0 0}
+.cup::before {inset:19px 3px 4px;border-radius:4px 4px 16px 16px;background:repeating-linear-gradient(90deg,#c8cdb3 0 5px,#e5e6cf 6px 8px)}
+.cup::after {inset:15px 3px auto;height:10px;border:2px solid currentColor;border-radius:50%;background:#9b9f6b}
+.calendar::before {inset:8px 4px 2px;border-radius:4px;background:linear-gradient(#ab6454 0 10px,#f6e7cc 10px)}
+.calendar::after {content:"日";inset:18px 4px 2px;text-align:center;font:24px/1.35 serif}
+@media(max-width:650px){main{margin:0 auto;min-height:100vh;border:0;border-radius:0}}
+@media(prefers-reduced-motion:no-preference){p[role=status]:not(:empty){animation:feedback .18s ease-out}@keyframes feedback{from{opacity:.25}to{opacity:1}}}
+details {margin:1rem 0} summary {cursor:pointer}
 </style>
 <main><small>日本語 · JLPT N5</small><h1>Мой японский</h1><section id="screen" aria-live="polite"></section></main>
 <script>
 const screenArea = document.querySelector('#screen');
+let screenDepth;
+function transitionTo(depth) {
+ const last=screenDepth;
+ screenDepth=depth;
+ if(last===undefined) return;
+ window.scrollTo(0,0);
+ screenArea.getAnimations?.().forEach(animation=>animation.cancel());
+ if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches && screenArea.animate) {
+  const offset=depth<last?-14:14;
+  screenArea.animate([{transform:'translateX('+offset+'px)',opacity:.45},{transform:'translateX(0)',opacity:1}],{duration:220,easing:'ease-out'});
+ }
+}
 const questions = [
  ['Кана','Как читается ぬ?',['ну','мэ','нэ'],0],
  ['Кана','Как читается ソ?',['н','со','цу'],1],
@@ -54,8 +93,10 @@ function button(label, action) {
  screenArea.append(node);
 }
 function setup() {
+ transitionTo(1);
  screenArea.innerHTML = '<h2>Ваша подготовка</h2><p>Ответьте на восемь вопросов, чтобы подобрать занятия на первую неделю.</p><form><label>К какой дате хотите подготовиться?<input type="date" required name="target"></label><label>Сколько минут в день можете заниматься?<input type="number" required min="5" max="240" value="20" name="minutes"></label><button>Начать тест</button></form>';
  const form = screenArea.querySelector('form');
+ button('К учебному плану',()=>overview());
  const today = new Date();
  const target = form.elements.namedItem('target');
  target.min = dayKey(today);
@@ -67,6 +108,7 @@ function setup() {
  };
 }
 function quiz() {
+ transitionTo(2);
  const index = session.answers.length;
  const [topic, prompt, options, correct] = questions[index];
  screenArea.replaceChildren(element('p',topic+' · '+(index+1)+' из '+questions.length),element('h2',prompt));
@@ -80,6 +122,7 @@ function save() {
  try {localStorage.setItem(storageKey,JSON.stringify(session));} catch {}
 }
 function plan() {
+ transitionTo(1);
  const score = Object.fromEntries(Object.keys(practice).map(topic => [topic,0]));
  questions.forEach(([topic],i) => {if(session.answers[i]) score[topic]++;});
  const topics = Object.keys(score).sort((a,b) => score[a]-score[b]);
@@ -103,8 +146,245 @@ function plan() {
   screenArea.append(card);
  });
  button('Пройти тест заново',setup);
+ button('К учебному плану',()=>overview());
 }
 try {session=JSON.parse(localStorage.getItem(storageKey));} catch {}
-if(session?.answers?.length===questions.length && Array.isArray(session.done)) plan(); else setup();
+// Each day introduces one pattern, checks recall, then applies it in a personal phrase.
+const weeks = [
+ ['Знакомство','Представиться и понять короткую анкету.',[
+ ['Имя','わたしは アンです。 — Я Анна. Частица は обозначает тему и читается «ва».','Вставьте частицу: わたし＿アンです。','は','Представьтесь по образцу со своим именем.'],
+ ['Учёба','がくせい — учащийся. がくせいです。 — Я учусь. В разговоре тему можно опустить.','Запишите хираганой слово «учащийся».','がくせい','Представьте вымышленного студента двумя фразами.'],
+ ['Страна','ロシア — Россия. ロシアじん — человек из России. じん после названия страны означает национальность.','Допишите окончание: ロシア＿ («человек из России»).','じん|人','Представьтесь от имени человека из России.'],
+ ['Вопрос','せんせい — учитель. せんせいですか。 — Вы учитель? Вежливый вопрос заканчивается на か.','Сделайте вопрос: がくせいです＿。','か','Спросите нового знакомого, учитель ли он.'],
+ ['Принадлежность','ほん — книга. アンさんのほん — книга Анны. の связывает владельца и вещь.','Вставьте частицу: せんせい＿ほん。','の','Напишите «книга студента».'],
+ ['Тоже','わたしも がくせいです。 — Я тоже учусь. も заменяет は, когда добавляем «тоже».','Друг сказал, что он студент. Дополните: わたし＿がくせいです。','も','Два человека представляются как учителя. Напишите обе реплики.'],
+ ['Мини-диалог','Прочитайте без подсказки: ミラです。ロシアじんです。がくせいです。','Какое имя у говорящей? Перепишите его катаканой.','ミラ','Закройте образец. Представьтесь тремя фразами и задайте собеседнику вопрос.']
+ ]],
+ ['В магазине','Спросить, что это и сколько стоит покупка.',[
+ ['Это','これ — это рядом со мной. ペン — ручка. これは ペンです。 — Это ручка.','Запишите «ручка» катаканой.','ペン','Представьте книгу рядом с собой.'],
+ ['Рядом с вами','それ — это у собеседника. かさ — зонт. それは かさです。 — Это зонт рядом с вами.','Как указать на предмет у собеседника одним словом?','それ','Спросите, зонт ли это у вашего друга.'],
+ ['Что это?','なん — что. これは なんですか。 — Что это? ノート — тетрадь.','Восстановите вопрос: これは ＿ですか («что это?»).','なん|何','Напишите вопрос о предмете и ответ «это тетрадь».'],
+ ['Цена','いくら — сколько стоит. ひゃくえん — сто иен. このペンは いくらですか。 — Сколько стоит эта ручка?','Допишите: このほんは ＿ですか («сколько стоит»).','いくら','Спросите цену тетради.'],
+ ['Выбор предмета','この — этот, ставится перед названием предмета. このかさ — этот зонт.','Вставьте слово перед существительным: ＿ペン («эта ручка»).','この','Назовите эту книгу и эту тетрадь двумя словосочетаниями.'],
+ ['Покупка','これを ください。 — Дайте, пожалуйста, это. を указывает предмет просьбы.','Вставьте частицу: このノート＿ください。','を','Вежливо попросите эту книгу.'],
+ ['Чек','ノートは にひゃくえんです。ペンは ひゃくえんです。にひゃく — двести.','Сколько иен стоят ручка и тетрадь вместе? Введите число.','300','Напишите диалог из вопроса о цене, ответа и просьбы продать предмет.']
+ ]],
+ ['Мой день','Рассказать, что делаете, где и во сколько.',[
+ ['Напитки','みず — вода. のみます — пью. みずを のみます。 — Я пью воду.','Допишите глагол хираганой: みずを ＿ («пью»).','のみます','おちゃ означает чай. Напишите, что пьёте чай.'],
+ ['Завтрак','パン — хлеб. たべます — ем. あさ — утром. あさ、パンを たべます。','Запишите «хлеб» катаканой.','パン','Скажите двумя фразами, что утром едите хлеб и пьёте воду.'],
+ ['Время','しちじ — семь часов. おきます — встаю. しちじに おきます。','Вставьте частицу времени: しちじ＿おきます。','に','はちじ — восемь часов. Напишите, что встаёте в восемь.'],
+ ['Место действия','うち — дом. よみます — читаю. うちで ほんを よみます。','Вставьте частицу места действия: うち＿パンを たべます。','で','Напишите, что дома пьёте чай.'],
+ ['Куда иду','がっこう — школа. いきます — иду. がっこうに いきます。 Частицы に и へ обозначают направление.','Вставьте частицу направления: がっこう＿いきます。','に|へ','Скажите, что в семь часов идёте в школу.'],
+ ['Отрицание','のみます → のみません. Окончание ません выражает вежливое отрицание.','Превратите たべます в вежливое отрицание.','たべません','Скажите, что дома не пьёте чай.'],
+ ['Распорядок','はちじに おきます。うちで パンを たべます。がっこうに いきます。','Где человек завтракает? Выпишите место одним словом.','うち|家','Опишите своё утро тремя фразами, укажите время и место.']
+ ]],
+ ['Моя неделя','Прочитать запись о вчерашнем дне и написать свою.',[
+ ['Вчера','きのう — вчера. よみます → よみました («читал»).','Поставьте のみます в прошедшее утвердительное время.','のみました','Напишите, что вчера пили воду.'],
+ ['Куда ходили','スーパー — супермаркет. スーパーに いきました。 — Я сходил в супермаркет.','Перепишите катаканой слово «супермаркет».','スーパー','Напишите, что вчера ходили в школу.'],
+ ['Что купили','かいます — покупаю. ノートを かいました。 — Я купил тетрадь.','Допишите глагол хираганой: ペンを ＿ («купил»).','かいました','Скажите, что купили книгу в супермаркете.'],
+ ['Чего не сделали','よみませんでした — не читал. Для прошедшего отрицания используйте ませんでした.','Превратите たべます в прошедшее отрицание.','たべませんでした','Напишите, что вчера не пили чай.'],
+ ['Читаем дни','月曜日（げつようび）— понедельник. 火曜日（かようび）— вторник. 日曜日（にちようび）— воскресенье.','Напишите чтение 火曜日 хираганой.','かようび','Напишите, что в воскресенье читали книгу.'],
+ ['Когда это было?','月曜日に ペンを かいました。火曜日に ほんを よみました。','В какой день купили ручку? Напишите по-японски.','月曜日|げつようび','Запишите два своих действия в разные дни.'],
+ ['Маленький дневник','きのう スーパーに いきました。パンを かいました。うちで たべました。','Что купил автор? Перепишите слово из текста.','パン','Закройте текст. Напишите свой дневник в трёх фразах: куда ходили, что сделали, чего не сделали.']
+ ]]
+];
+const studyKey = 'n5-personal-course-v1';
+// Two further retrieval tasks per day, kept in the same order as the lessons.
+const drills = [
+ ['Как читается имя アン хираганой?','あん','Чем заканчивается вежливое утверждение «Я Анна»?','です'],
+ ['Перепишите «студент» катаканой: がくせい。','ガクセイ','Допишите начало слова «учащийся»: ＿せい。','がく'],
+ ['Запишите название России катаканой.','ロシア','Как читается знак シ хираганой?','し'],
+ ['Как по-японски «учитель»? Ответьте каной.','せんせい','Превратите がくせいです в вопрос.','がくせいですか'],
+ ['Как по-японски «книга»?','ほん|本','Напишите «книга Анны» с обращением さん.','アンさんのほん|アンさんの本'],
+ ['Восстановите «я тоже»: わたし＿。','も','Как сказать «я» хираганой?','わたし'],
+ ['Из какой страны Мира? Ответьте катаканой.','ロシア','Какое слово в тексте говорит об учёбе Миры?','がくせい'],
+ ['Как указать на вещь у себя?','これ','Допишите вежливое утверждение: これはペン＿。','です'],
+ ['Как по-японски «зонт»?','かさ|傘','Что подставить, если ручка у говорящего: ＿はペンです。','これ'],
+ ['Как записать «тетрадь» катаканой?','ノート','Закончите вопрос: これはなんです＿。','か'],
+ ['Как сказать «сто иен» хираганой?','ひゃくえん','Как читается знак 円 в цене?','えん'],
+ ['Переведите «этот зонт».','このかさ|この傘','Каким словом заменить «эта вещь» во фразе «эта вещь — тетрадь»?','これ'],
+ ['Закончите просьбу: これを＿。','ください','Какую частицу поставить в このペン＿いくらですか。','は'],
+ ['Сколько стоит тетрадь из текста? Введите число.','200','Сколько стоит только ручка? Введите число.','100'],
+ ['Напишите «вода» хираганой.','みず','Допишите «пью чай»: おちゃ＿のみます。','を'],
+ ['Как сказать «утром» одним словом из примера?','あさ|朝','Допишите «ем хлеб»: パンを＿。','たべます|食べます'],
+ ['Как по-японски «встаю»?','おきます|起きます','Запишите «в семь часов» хираганой, включая частицу.','しちじに'],
+ ['Напишите «читаю» хираганой.','よみます','Что подставить перед глаголом: ほん＿よみます。','を'],
+ ['Как написать «школа» хираганой?','がっこう','Допишите «иду в школу»: がっこうに＿。','いきます|行きます'],
+ ['Напишите отрицание от のみます.','のみません','Какая частица указывает место действия в «дома не читаю»?','で'],
+ ['Когда человек встаёт? Выпишите время без частицы.','はちじ|八時','Куда идёт человек? Назовите место.','がっこう|学校'],
+ ['Как написать «вчера» хираганой?','きのう','Поставьте よみます в прошедшее утвердительное время.','よみました'],
+ ['Закончите «ходил в школу»: がっこうに＿。','いきました|行きました','Как читается катакана パ хираганой?','ぱ'],
+ ['Что купили в примере? Ответьте катаканой.','ノート','Какая частица нужна в スーパー＿ほんをかいました。','で'],
+ ['Превратите のみます в прошедшее отрицание.','のみませんでした','Закончите «не читал»: よみません＿。','でした'],
+ ['Как читается 月曜日?','げつようび','Как читается 日曜日?','にちようび'],
+ ['Что читали во вторник? Ответьте одним словом.','ほん|本','Что купили в понедельник?','ペン'],
+ ['Куда ходил автор? Выпишите место.','スーパー','Где он ел? Выпишите место.','うち|家']
+];
+let study;
+try {study=JSON.parse(localStorage.getItem(studyKey));} catch {}
+if (!study || !Array.isArray(study.days) || !Number.isFinite(Date.parse(study.start))) {
+ study={start:dayKey(new Date()),days:[]};
+}
+function saveStudy() {
+ try {localStorage.setItem(studyKey,JSON.stringify(study));}
+ catch {document.querySelector('#storage-warning').hidden=false;}
+}
+function studyDate(index) {return dayAfter(new Date(study.start+'T12:00:00'),index);}
+function status(index) {
+ if(study.days[index]?.done) return 'done';
+ const date=dayKey(studyDate(index)), today=dayKey(new Date());
+ if(date<today) return 'missed';
+ return date===today?'today':'future';
+}
+function overview(week) {
+ transitionTo(week===undefined?0:1);
+ if(week===undefined) {
+  screenArea.replaceChildren(element('h2','Учебный месяц'));
+  weeks.forEach(([title,goal],i)=>{
+   const card=element('button','');
+   card.className='day week-card';
+   const motif=element('span','');
+   motif.className='motif '+['namecard','bag','cup','calendar'][i];
+   motif.setAttribute('aria-hidden','true');card.append(motif);
+   const count=study.days.slice(i*7,i*7+7).filter(r=>r?.done).length;
+   card.append(element('small','Неделя '+(i+1)+' · Выполнено '+count+' из 7 дней'),element('h3',title),element('p',goal));
+   card.onclick=()=>overview(i); screenArea.append(card);
+  });
+  const errors=reviewItems();
+  if(errors.length) button('Тренировка ошибок',()=>train(errors));
+  const source=element('a','Основа курса · GENKI I');
+  source.href='https://genki3.japantimes.co.jp/en/intro/'; screenArea.append(source);
+  button('Входной тест и прежние результаты',()=>session?.answers?.length===questions.length?plan():setup());
+  return;
+ }
+ const [title,goal,days]=weeks[week];
+ screenArea.replaceChildren(element('small','Неделя '+(week+1)),element('h2',title),element('p',goal));
+ days.forEach(([name],i)=>{
+  const index=week*7+i, state=status(index);
+  const text={today:'Сегодня · ',missed:'Пропущено · Закрыто · ',future:'',done:'✓ Выполнено · '}[state];
+  const date=studyDate(index).toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
+  const row=element('button',text+date+' · '+name);
+  row.className='day'; row.disabled=state==='missed';
+  row.onclick=()=>lesson(index); screenArea.append(row);
+ });
+ button('К четырём неделям',()=>overview());
+}
+function normalizeAnswer(value) {return value.normalize('NFKC').replace(/[\s。？！.!?]/gu,'');}
+function exercises(index) {
+ const day=weeks[Math.floor(index/7)][2][index%7];
+ const [q2,a2,q3,a3]=drills[index];
+ return [[day[2],day[3]],[q2,a2],[q3,a3]];
+}
+function matches(input,accepted) {
+ return accepted.split('|').some(a=>normalizeAnswer(a)===normalizeAnswer(input));
+}
+function dailyResult(index) {
+ const responses=study.days[index]?.responses || [];
+ const graded=responses.filter(r=>typeof r?.first==='boolean');
+ return {count:graded.length,correct:graded.filter(r=>r.first).length};
+}
+function reviewItems(onlyDay) {
+ const items=[];
+ study.days.forEach((record,index)=>{
+  if(!record || (onlyDay!==undefined && onlyDay!==index)) return;
+  const {count,correct}=dailyResult(index);
+  if(count!==exercises(index).length || correct/count>=0.8) return;
+  record.responses.forEach((r,slot)=>{if(r?.first===false) items.push({index,slot});});
+ });
+ return items;
+}
+function train(items,pos=0) {
+ transitionTo(3);
+ screenArea.replaceChildren(element('h2','Тренировка ошибок'));
+ if(pos===items.length) screenArea.append(element('p','Готово! Все ответы в этой тренировке верны.'));
+ else {
+  const {index,slot}=items[pos];
+  const [prompt,accepted]=exercises(index)[slot];
+  const day=weeks[Math.floor(index/7)][2][index%7];
+  screenArea.append(element('p',day[0]+' · '+(pos+1)+' из '+items.length));
+  const form=element('form',''),label=element('label',prompt),input=element('input','');
+  const feedback=element('p','');
+  input.required=true; feedback.setAttribute('role','status');
+  label.append(input); form.append(label,element('button','Проверить'),feedback); screenArea.append(form);
+  form.onsubmit=e=>{
+   e.preventDefault();
+   if(matches(input.value,accepted)) train(items,pos+1);
+   else feedback.textContent='Попробуйте ещё раз. Подсказка: '+day[1];
+  };
+ }
+ button('К учебному месяцу',()=>overview());
+}
+function lesson(index) {
+ const week=Math.floor(index/7),state=status(index);
+ if(state==='missed') {overview(week);return;}
+ transitionTo(2);
+ const [title,example,,,task]=weeks[week][2][index%7];
+ const tasks=exercises(index);
+ screenArea.replaceChildren(element('small','Неделя '+(week+1)+' · День '+(index%7+1)),element('h2',title),element('p',example));
+ if(state==='future') {
+  const list=element('ol','');
+  [...tasks.map(([prompt])=>prompt),task].forEach(t=>list.append(element('li',t)));
+  screenArea.append(list,element('p','Занятие откроется '+studyDate(index).toLocaleDateString('ru-RU')+'.'));
+  button('К неделе',()=>overview(week));return;
+ }
+ const record=study.days[index] ||= {note:'',responses:[]};
+ if(record.done && !record.responses) {
+  screenArea.append(element('p','Ранее выполненное занятие ✓'),element('p',record.note));
+  button('К неделе',()=>overview(week));return;
+ }
+ record.responses ||= [];
+ function editable() {
+  if(status(index)==='today') return true;
+  overview(week);return false;
+ }
+ const score=element('p',''), finish=element('button',''), review=element('button','Тренировка ошибок');
+ const writing=element('h3','');
+ review.onclick=()=>train(reviewItems(index));
+ function update() {
+  const {count,correct}=dailyResult(index);
+  score.textContent=count?'Верно с первой попытки: '+correct+' из '+count+' ('+Math.round(100*correct/count)+'%).':'';
+  review.hidden=!reviewItems(index).length;
+  writing.textContent=(record.note.trim()?'✓ ':'')+'Самостоятельное письмо';
+  finish.textContent=record.done?'Занятие выполнено ✓':'Завершить день';
+  finish.disabled=record.done || count<tasks.length || !record.note.trim();
+ }
+ tasks.forEach(([prompt,accepted],i)=>{
+  const response=record.responses[i] ||= {answer:''};
+  const form=element('form',''),label=element('label',prompt),input=element('input','');
+  const feedback=element('p',''),check=element('button','Проверить');
+  label.append(input); form.append(label,check,feedback); screenArea.append(form);
+  function render() {
+   const graded=typeof response.first==='boolean';
+   input.disabled=graded || !!record.done; check.hidden=input.disabled;
+   feedback.textContent=graded?(response.first?'✓ Выполнено · Верно':'✓ Выполнено · Ответ для сверки: '+accepted.split('|')[0]):'';
+  }
+  input.required=true; input.value=response.answer; feedback.setAttribute('role','status');
+  input.oninput=()=>{if(editable()){response.answer=input.value;saveStudy();}};
+  form.onsubmit=e=>{
+   e.preventDefault(); if(!editable() || typeof response.first==='boolean') return;
+   response.first=matches(input.value,accepted); response.answer=input.value;
+   saveStudy();render();update();
+  };
+  render();
+ });
+ const label=element('label',task),note=element('textarea','');
+ note.value=record.note; note.readOnly=!!record.done; label.append(note);
+ note.oninput=()=>{if(editable()){record.note=note.value;saveStudy();update();}};
+ finish.onclick=()=>{if(editable() && !finish.disabled){record.done=true;saveStudy();overview(week);}};
+ screenArea.append(writing,label,element('small','Сверьте свою фразу с примером. Дневная точность учитывает первые ответы в трёх проверяемых заданиях.'),score,review,finish);
+ update();button('К неделе',()=>overview(week));
+}
+const warning=element('p','Браузер не сохранил прогресс на устройстве.');
+warning.id='storage-warning'; warning.hidden=true; screenArea.after(warning);
+saveStudy();
+overview();
+let displayedDate=dayKey(new Date());
+function refreshCalendar() {
+ const today=dayKey(new Date());
+ if(today!==displayedDate) {displayedDate=today;overview();}
+}
+window.addEventListener('focus',refreshCalendar);
+document.addEventListener('visibilitychange',refreshCalendar);
+setInterval(refreshCalendar,15000);
 </script>
 </html>
